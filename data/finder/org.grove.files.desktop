@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Grove Files
+Comment=Finds files by name, without an index
+Type=Service
+Icon=system-file-manager
+X-KDE-ServiceTypes=Plasma/Runner
+X-KDE-PluginInfo-Name=grove-files
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-DBusRunner-Service=org.grove.files
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true
+X-Plasma-Runner-Min-Letter-Count=3

@@ -1,0 +1,5 @@
+{
+ "KPackageStructure":"KWin/Script",
+ "KPlugin":{"Id":"windowsnap","Name":"Keyboard Snap","Description":"Windows-style arrow shortcuts for halves, quarters, maximize and restore","Version":"1.0","License":"MIT","EnabledByDefault":false},
+ "X-Plasma-API":"javascript"
+}

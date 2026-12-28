@@ -1,0 +1,5 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": { "Id": "org.grove.setup", "Name": "Grove Setup", "Icon": "preferences-desktop-theme-global", "License": "MIT", "Version": "1.0", "Category": "Utilities" },
+ "NoDisplay": true, "X-Plasma-API-Minimum-Version": "6.0"
+}

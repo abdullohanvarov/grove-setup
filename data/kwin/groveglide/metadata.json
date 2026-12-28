@@ -1,0 +1,13 @@
+{
+ "KPackageStructure": "KWin/Effect",
+ "KPlugin": {
+  "Id": "groveglide",
+  "Name": "Grove Glide",
+  "Description": "Quick, light motion for panel popups, search, menus and the dock",
+  "Category": "Appearance",
+  "License": "GPL-2.0-or-later",
+  "EnabledByDefault": false
+ },
+ "X-KDE-Ordering": 59,
+ "X-Plasma-API": "javascript"
+}

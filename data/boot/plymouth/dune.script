@@ -1,0 +1,36 @@
+// Black screen, a small moon, and a dot that circles it. Two tiny pictures, so it costs next to nothing.
+W = Window.GetWidth(); H = Window.GetHeight(); cx = Window.GetX() + W / 2; cy = Window.GetY() + H / 2;
+Window.SetBackgroundTopColor(0, 0, 0); Window.SetBackgroundBottomColor(0, 0, 0);
+mode = Plymouth.GetMode(); leaving = 0; if (mode == "shutdown" || mode == "reboot") leaving = 1;
+moon.img = Image("moon.png"); moon.s = Sprite(moon.img); moon.s.SetPosition(cx - 48, cy - 48, 1); moon.s.SetOpacity(0);
+dot.img = Image("dot.png"); dot.n = 7;                     // the first dot leads, the others are its fading tail
+for (i = 0; i < dot.n; i++) { dot[i] = Sprite(dot.img); dot[i].SetZ(9 - i); dot[i].SetOpacity(0); }
+word = "";
+if (mode == "shutdown") word = "off.png";
+if (mode == "reboot") word = "reboot.png";
+if (mode == "updates" || mode == "system-upgrade" || mode == "firmware-upgrade") word = "update.png";
+if (word != "") { cap.img = Image(word); cap.s = Sprite(cap.img); cap.s.SetPosition(cx - cap.img.GetWidth() / 2, cy + 66, 2); cap.s.SetOpacity(0); }
+tick = 0;
+fun refresh() {
+    global.tick++;
+    local.show = tick / 18; if (show > 1) show = 1;       // fades in over a third of a second
+    if (tick < 20) { moon.s.SetOpacity(show); if (word != "") cap.s.SetOpacity(show); }
+    local.t = tick * 0.075; if (leaving) t = 0 - t;
+    for (i = 0; i < dot.n; i++) {
+        local.a = t - i * 0.13; if (leaving) a = t + i * 0.13;
+        a = a + 0.45 * Math.Sin(a);                        // speeds up and slows down on each lap
+        dot[i].SetX(cx - 4 + 42 * Math.Cos(a)); dot[i].SetY(cy - 4 + 42 * Math.Sin(a));
+        dot[i].SetOpacity(show * (1 - i / dot.n) * (1 - i / dot.n));
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+// messages and disk password, in case the system ever needs them
+msg.s = Sprite();
+fun say(text) { msg.img = Image.Text(text, 0.79, 0.80, 0.86, 1, "Noto Sans 14"); msg.s.SetImage(msg.img); msg.s.SetPosition(cx - msg.img.GetWidth() / 2, cy + 120, 20); }
+fun on_message(text) { say(text); }
+fun on_hide(text) { say(""); }
+fun on_password(prompt, n) { dots = ""; for (i = 0; i < n; i++) dots += "•"; say(prompt + "  " + dots); }
+fun on_normal() { say(""); }
+Plymouth.SetMessageFunction(on_message); Plymouth.SetHideMessageFunction(on_hide);
+Plymouth.SetDisplayPasswordFunction(on_password); Plymouth.SetDisplayNormalFunction(on_normal);

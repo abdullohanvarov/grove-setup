@@ -1,0 +1,5 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": { "Id": "org.grove.window", "Name": "Grove Active App", "Icon": "window", "License": "MIT", "Version": "1.0", "Category": "Utilities" },
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

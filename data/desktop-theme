@@ -1,0 +1,27 @@
+#!/bin/bash
+# desktop-theme <name>: switches colors, wallpaper, icons, panel and dock together.
+H=~/.local/share/desktop-themes; D=~/.local/share; A=~/.config/plasma-org.kde.plasma.desktop-appletsrc
+now=$(kreadconfig6 --file plasmarc --group Theme --key name)
+N=""; all=()
+for d in "$H"/*/; do n=$(basename "$d"); all+=("$n"); [ "${n,,}" = "${1,,}" ] && N=$n; done
+if [ -z "$N" ]; then
+    echo "Usage: desktop-theme <name>"; for n in "${all[@]}"; do [ "$n" = "$now" ] && echo "  ${n,,} (current)" || echo "  ${n,,}"; done
+    [ -z "$1" ]; exit
+fi
+trap 'systemctl --user reset-failed plasma-plasmashell.service 2>/dev/null; systemctl --user start plasma-plasmashell.service' EXIT      # the panel always comes back, even after many quick switches
+systemctl --user stop plasma-plasmashell.service
+mkdir -p $D/wallpapers/$N/contents/images $D/icons/$N $D/plasma/desktoptheme/$N
+cp -r $H/$N/plasmoids/org.grove.* $D/plasma/plasmoids/
+cp -r $H/$N/theme/. $D/plasma/desktoptheme/$N/
+cp -rP --remove-destination $H/$N/icons/. $D/icons/$N/
+cp $H/$N/$N.colors $D/color-schemes/
+[ ! -d $D/plasma/plasmoids/org.kde.plasma.taskmanager ] || cp $H/$N/Task.qml $D/plasma/plasmoids/org.kde.plasma.taskmanager/contents/ui/Task.qml
+cp $H/$N/wallpaper.png $D/wallpapers/$N/contents/images/1920x1080.png
+echo "{\"KPlugin\":{\"Id\":\"$N\",\"Name\":\"$N\",\"License\":\"CC0-1.0\"}}" > $D/wallpapers/$N/metadata.json
+sed -i -E "s#^(Image=.*/wallpapers/)($(IFS="|"; echo "${all[*]}"))/#\1$N/#" $A
+kwriteconfig6 --file plasmarc --group Theme --key name $N
+rm -rf ~/.cache/icon-cache.kcache ~/.cache/plasmashell/qmlcache; touch $D/icons/$N
+plasma-apply-colorscheme $N >/dev/null
+$(ls /usr/lib/*/libexec/plasma-changeicons /usr/lib*/libexec/plasma-changeicons /usr/lib*/plasma-changeicons /usr/libexec/plasma-changeicons 2>/dev/null | head -1) $N
+kbuildsycoca6 >/dev/null 2>&1
+echo "Switched to $N."

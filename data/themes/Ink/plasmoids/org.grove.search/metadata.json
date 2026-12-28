@@ -1,0 +1,5 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": { "Id": "org.grove.search", "Name": "Grove Search", "Icon": "search", "License": "MIT", "Version": "1.0", "Category": "Utilities" },
+ "X-Plasma-Provides": ["org.kde.plasma.launchermenu"], "X-Plasma-API-Minimum-Version": "6.0"
+}

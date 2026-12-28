@@ -1,0 +1,5 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": { "Id": "org.grove.spaces", "Name": "Grove Workspaces", "Icon": "virtual-desktops", "License": "MIT", "Version": "1.0", "Category": "Utilities" },
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

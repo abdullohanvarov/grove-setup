@@ -1,0 +1,5 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": { "Id": "org.grove.media", "Name": "Grove Media", "Icon": "emblem-music-symbolic", "License": "MIT", "Version": "1.0", "Category": "Multimedia" },
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

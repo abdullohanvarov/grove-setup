@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Dune
+Description=Night dunes login screen
+Type=sddm-theme
+Version=1.0
+Screenshot=background.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=dune
+Theme-API=2.0
+QtVersion=6

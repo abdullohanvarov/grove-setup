@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Dune
+Description=A moon rising over night dunes
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dune
+ScriptFile=/usr/share/plymouth/themes/dune/dune.script

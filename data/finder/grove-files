@@ -1,0 +1,73 @@
+#!/usr/bin/python3 -I
+"""File results for the search box. Started by D-Bus on the first search, quits after a minute unused.
+Looks at file and folder names only, never at contents, and keeps nothing on disk."""
+import os, subprocess, sys, threading, time
+import dbus, dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib, Gio
+
+HOME = os.path.expanduser("~")
+NOT = {"snap", "Android", "VirtualBox VMs"}
+ROOTS = [d for d in os.listdir(HOME) if not d.startswith(".") and d not in NOT and os.path.isdir(os.path.join(HOME, d))]
+SKIP = {"node_modules", "__pycache__", "venv", "env", "build", "dist", "target", "out", "vendor", "site-packages", "Pods", "obj", "bin"}
+DEPTH, LIMIT, FRESH, IDLE = 7, 150000, 45, 60
+IFACE = "org.kde.krunner1"
+
+def walk():
+    found, todo = [], [(os.path.join(HOME, r), 0) for r in ROOTS]
+    for path, depth in todo:                       # breadth first: near files win if the limit is hit
+        try:
+            with os.scandir(path) as it:
+                for e in it:
+                    if e.name.startswith("."): continue
+                    folder = e.is_dir(follow_symlinks=False)
+                    if folder and e.name in SKIP: continue
+                    found.append((e.name.lower(), e.path, folder, depth))
+                    if folder and depth < DEPTH: todo.append((e.path, depth + 1))
+        except OSError:
+            continue
+        if len(found) > LIMIT: break
+    return found
+
+class Finder(dbus.service.Object):
+    def __init__(self, bus, loop):
+        super().__init__(bus, "/runner")
+        self.loop, self.files, self.at, self.used = loop, [], 0, time.monotonic()
+        GLib.timeout_add_seconds(15, self.idle)
+    def idle(self):
+        if time.monotonic() - self.used > IDLE: self.loop.quit()
+        return True
+    @dbus.service.method(IFACE, in_signature="s", out_signature="a(sssida{sv})")
+    def Match(self, query):
+        self.used = time.monotonic()
+        words = query.lower().split()
+        if len(query.strip()) < 3: return []
+        if time.monotonic() - self.at > FRESH or not self.at: self.files, self.at = walk(), time.monotonic()
+        hits = []
+        for name, path, folder, depth in self.files:
+            if all(w in name for w in words):
+                stem = name.rsplit(".", 1)[0]
+                s = 1.0 if words[0] in (name, stem) else .8 if name.startswith(words[0]) else .5
+                hits.append((s - depth * .03 + (.05 if folder else 0), path, folder))
+        hits.sort(key=lambda h: (-h[0], len(h[1])))
+        out = []
+        for s, path, folder in hits[:6]:
+            kind = None if folder else Gio.content_type_guess(path, None)[0]
+            icon = "folder" if folder else (Gio.content_type_get_generic_icon_name(kind) or "text-x-generic")
+            if kind: icon = kind.replace("/", "-")
+            where = os.path.dirname(path).replace(HOME, "~", 1)
+            out.append((path, os.path.basename(path), icon, dbus.Int32(30), float(max(.05, min(1, s)) * .5),
+                        dbus.Dictionary({"subtext": where, "category": "Files"}, signature="sv")))
+        return dbus.Array(out, signature="(sssida{sv})")
+    @dbus.service.method(IFACE, out_signature="a(sss)")
+    def Actions(self): return dbus.Array([], signature="(sss)")
+    @dbus.service.method(IFACE, in_signature="ss")
+    def Run(self, path, action):
+        self.used = time.monotonic()
+        if path.startswith(HOME + "/") and os.path.exists(path): subprocess.Popen(["xdg-open", path], start_new_session=True)
+
+DBusGMainLoop(set_as_default=True)
+bus, loop = dbus.SessionBus(), GLib.MainLoop()
+if bus.request_name("org.grove.files", dbus.bus.NAME_FLAG_DO_NOT_QUEUE) != dbus.bus.REQUEST_NAME_REPLY_PRIMARY_OWNER: sys.exit()
+finder = Finder(bus, loop)
+loop.run()
