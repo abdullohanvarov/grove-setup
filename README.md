@@ -58,3 +58,5 @@ The boot parts change GRUB and the startup image. Have a way to recover before y
 ```
 
 Credits are in [CREDITS](CREDITS).
+
+Made by [Abdulloh Anvarov](https://anvarov.me). More about [Grove Setup](https://anvarov.me/grove-setup).
